@@ -52,3 +52,30 @@ add_action('rest_api_init', function () {
 		},
 	]);
 });
+
+/* ---------------- Settings UI ---------------- */
+add_action('admin_menu', function () {
+	add_options_page('U.CASH Pay (MemberPress)', 'U.CASH Pay (MemberPress)', 'manage_options', 'ucashpay-mp', 'ucashpay_mp_settings_page');
+});
+add_action('admin_init', function () {
+	register_setting('ucashpay_mp_opts', 'ucashpay_mp_cloud_token', ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field']);
+	register_setting('ucashpay_mp_opts', 'ucashpay_mp_webhook_secret', ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field']);
+	register_setting('ucashpay_mp_opts', 'ucashpay_mp_base_url', ['type' => 'string', 'sanitize_callback' => 'esc_url_raw', 'default' => 'https://pay.u.cash']);
+});
+function ucashpay_mp_settings_page() {
+	?>
+	<div class="wrap">
+		<h1>U.CASH Pay (MemberPress)</h1>
+		<form method="post" action="options.php">
+			<?php settings_fields('ucashpay_mp_opts'); ?>
+			<table class="form-table">
+				<tr><th scope="row">Store Cloud Token</th><td><input type="text" name="ucashpay_mp_cloud_token" value="<?php echo esc_attr(get_option('ucashpay_mp_cloud_token')); ?>" class="regular-text" /></td></tr>
+				<tr><th scope="row">Store Webhook Secret</th><td><input type="text" name="ucashpay_mp_webhook_secret" value="<?php echo esc_attr(get_option('ucashpay_mp_webhook_secret')); ?>" class="regular-text" /></td></tr>
+				<tr><th scope="row">Base URL</th><td><input type="url" name="ucashpay_mp_base_url" value="<?php echo esc_attr(get_option('ucashpay_mp_base_url', 'https://pay.u.cash')); ?>" class="regular-text" /></td></tr>
+			</table>
+			<?php submit_button(); ?>
+		</form>
+		<p>Webhook URL (pay.u.cash Account -> Stores -> Webhook URL): <code><?php echo esc_html(rest_url('ucashpay-mp/v1/webhook')); ?></code></p>
+	</div>
+	<?php
+}
